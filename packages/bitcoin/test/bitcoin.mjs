@@ -276,3 +276,17 @@ test("block reader checks the coinbase, locates all marked transactions and reje
   );
   await assert.rejects(scanCommitments(source, 3, 2, cell), /range/);
 });
+test("read a mined Testnet4 coinbase with a nonstandard signed version", async () => {
+  const coin = JSON.parse(readFileSync("./test/vectors/testnet4-165526.json"));
+  const { readCoinbase } = await import("../dist/index.js");
+  const source = {
+    hash: async () => coin.block,
+    block: async () => ({ hash: coin.block, transactions: [h(coin.raw)] }),
+  };
+  const seen = await readCoinbase(source, coin.height);
+  assert.equal(seen.txid, coin.txid);
+  assert.equal(parseBitcoin(seen.stripped).txid, coin.txid);
+  assert.equal(seen.stripped.slice(2, 10), coin.raw.slice(0, 8));
+  assert.equal(seen.inputs[0].vout, 0xffffffff);
+  assert.throws(() => parseBitcoin(h(coin.raw.slice(0, -2))));
+});

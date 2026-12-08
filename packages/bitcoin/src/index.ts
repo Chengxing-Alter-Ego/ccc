@@ -48,6 +48,8 @@ const options = { allowUnknownOutputs: true, allowUnknownInputs: true };
 export function parseBitcoin(raw: ccc.Hex) {
   const tx = Transaction.fromRaw(ccc.bytesFrom(raw), {
     ...options,
+    // Mined transactions may use arbitrary int32 versions. PSBT policy stays strict.
+    allowUnknownVersion: true,
     disableScriptCheck: true,
   });
   const stripped = tx.toBytes(true, false);
